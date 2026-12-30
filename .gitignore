@@ -1,6 +1,40 @@
+# Secrets & environment variables
+.env
+.env.*
+.streamlit/secrets.toml
+
+# Python bytecode, caches & packaging
 __pycache__/
 *.py[cod]
-.DS_Store
-.ipynb_checkpoints/
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Virtual environments
 .venv/
+venv/
+env/
+ENV/
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs & temp files
+*.log
+*.tmp
+
+# Raw / local-only preprocessing files not needed for Streamlit deployment
 data/original_dataset.csv
+data/convert_dataframe.ipynb
