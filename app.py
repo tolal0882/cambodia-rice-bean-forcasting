@@ -94,14 +94,6 @@ def _set_page(page_name: str) -> None:
     st.session_state["active_page"] = page_name
 
 
-def _toggle_theme() -> None:
-    st.session_state["theme_mode"] = (
-        "Dark Liquid Glass"
-        if st.session_state["theme_mode"] == "Light Liquid Glass"
-        else "Light Liquid Glass"
-    )
-
-
 def _set_arima_mode(mode_name: str) -> None:
     st.session_state["arima_mode"] = mode_name
 
@@ -241,41 +233,26 @@ with st.sidebar:
     ma_window = p_ma.selectbox("MA Window", options=[12, 6], index=0, key="ma_window")
     ci_level = ci_pct / 100.0
 
-# Inject calm macOS Liquid Glass theme
-inject_glass_theme(theme_mode)
+# Track feature/page changes to trigger alternating 3D Liquid Glass swap animation
+_anim_sig = (
+    active_page,
+    selected_province,
+    selected_market,
+    selected_commodity,
+    selected_pricetype,
+    arima_mode,
+    horizon,
+    theme_mode,
+)
+if "_anim_tick" not in st.session_state:
+    st.session_state["_anim_tick"] = 0
+    st.session_state["_last_anim_sig"] = _anim_sig
+elif st.session_state.get("_last_anim_sig") != _anim_sig:
+    st.session_state["_anim_tick"] += 1
+    st.session_state["_last_anim_sig"] = _anim_sig
 
-# ------------------------------------------------------------------
-# FLOATING TOP NAVIGATION BAR (macOS Liquid Glass Capsule)
-# ------------------------------------------------------------------
-with st.container(border=True, key="liquid_topbar"):
-    tb_cols = st.columns([1.45, 0.98, 0.88, 1.12, 0.95, 0.92, 0.82, 0.42])
-    with tb_cols[0]:
-        st.markdown(
-            f"<div class='topbar-brand'>{svg_icon('grain', size=17, stroke_width=1.9)}<span>Rice &amp; Beans TSA</span></div>",
-            unsafe_allow_html=True,
-        )
-    for i, (full_name, short_name, ic) in enumerate(NAV_ITEMS):
-        with tb_cols[i + 1]:
-            st.button(
-                short_name,
-                icon=ic,
-                key=f"top_nav_{i}",
-                type="primary" if active_page == full_name else "secondary",
-                on_click=_set_page,
-                args=(full_name,),
-                width="stretch",
-            )
-    with tb_cols[7]:
-        theme_icon = ":material/dark_mode:" if theme_mode == "Light Liquid Glass" else ":material/light_mode:"
-        st.button(
-            "",
-            icon=theme_icon,
-            key="top_theme_toggle",
-            type="secondary",
-            help="Toggle Light / Dark Liquid Glass",
-            on_click=_toggle_theme,
-            width="stretch",
-        )
+# Inject subtle botanical-green Liquid Glass theme + 3D page/feature transition
+inject_glass_theme(theme_mode, anim_tick=st.session_state["_anim_tick"])
 
 # Prepare active selection and NaN-preserving monthly series
 series_label = f"{selected_commodity} · {selected_pricetype} ({selected_market}, {selected_province})"
