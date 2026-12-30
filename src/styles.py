@@ -501,12 +501,14 @@ def inject_glass_theme(theme_mode: str = "Light Liquid Glass", anim_tick: int = 
             font-weight: 680;
             letter-spacing: -0.015em;
             color: {t["text"]};
-            margin: 0 0 2px 0;
+            line-height: 1.3;
+            margin: 0 0 3px 0;
         }}
         .card-sub {{
             font-size: 0.79rem;
             color: {t["text_subtle"]};
-            margin: 0 0 10px 0;
+            line-height: 1.4;
+            margin: 0 0 12px 0;
         }}
         .glass-icon {{
             display: inline-flex;
