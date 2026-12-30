@@ -12,10 +12,8 @@ _ICON_PATHS: dict[str, str] = {
         '<path d="M12 15.5c3.3-.3 5.3-2.3 5.3-5.3-3.2.1-5.2 2.1-5.3 5.3Z"/>'
     ),
     "overview": (
-        '<rect x="3.5" y="3.5" width="7" height="7" rx="2"/>'
-        '<rect x="13.5" y="3.5" width="7" height="7" rx="2"/>'
-        '<rect x="3.5" y="13.5" width="7" height="7" rx="2"/>'
-        '<rect x="13.5" y="13.5" width="7" height="7" rx="2"/>'
+        '<path d="M3.5 10.5L12 3.5l8.5 7"/>'
+        '<path d="M5.5 9.5V19.5a1 1 0 0 0 1 1h4v-5.5h3v5.5h4a1 1 0 0 0 1-1V9.5"/>'
     ),
     "trend": (
         '<path d="M4 19h16"/>'

@@ -62,7 +62,24 @@ commodities = [c for c in TARGET_COMMODITIES if c in df["commodity"].unique()]
 raw_pricetypes = sorted(df["pricetype"].dropna().unique().tolist())
 pricetypes = (["Wholesale"] if "Wholesale" in raw_pricetypes else []) + [p for p in raw_pricetypes if p != "Wholesale"]
 
+# Navigation items: (full sidebar label, concise top-bar label, distinct Material icon)
+NAV_ITEMS = [
+    ("Overview & Quality", "Overview", ":material/home:"),
+    ("Exploratory Analysis", "Explore", ":material/show_chart:"),
+    ("Diagnostics (ADF / ACF)", "Diagnostics", ":material/monitoring:"),
+    ("Modeling & Forecast", "Forecast", ":material/auto_graph:"),
+    ("Rice vs. Beans Compare", "Compare", ":material/balance:"),
+    ("Summary & Model Guide", "Guide", ":material/menu_book:"),
+]
+PAGES = [item[0] for item in NAV_ITEMS]
+
 # Initialize smart complete-coverage defaults in session state
+if "active_page" not in st.session_state or st.session_state["active_page"] not in PAGES:
+    st.session_state["active_page"] = PAGES[0]
+if "theme_mode" not in st.session_state or st.session_state["theme_mode"] not in ("Light Liquid Glass", "Dark Liquid Glass"):
+    st.session_state["theme_mode"] = "Light Liquid Glass"
+if "arima_mode" not in st.session_state:
+    st.session_state["arima_mode"] = "Auto (Best Train AIC)"
 if "selected_province" not in st.session_state or "selected_market" not in st.session_state:
     def_prov, def_mkt = get_best_default_market(df)
     st.session_state["selected_province"] = def_prov
@@ -71,6 +88,22 @@ if "selected_commodity" not in st.session_state:
     st.session_state["selected_commodity"] = commodities[0]
 if "selected_pricetype" not in st.session_state:
     st.session_state["selected_pricetype"] = pricetypes[0]
+
+
+def _set_page(page_name: str) -> None:
+    st.session_state["active_page"] = page_name
+
+
+def _toggle_theme() -> None:
+    st.session_state["theme_mode"] = (
+        "Dark Liquid Glass"
+        if st.session_state["theme_mode"] == "Light Liquid Glass"
+        else "Light Liquid Glass"
+    )
+
+
+def _set_arima_mode(mode_name: str) -> None:
+    st.session_state["arima_mode"] = mode_name
 
 
 def _on_province_change() -> None:
@@ -84,17 +117,17 @@ def _on_province_change() -> None:
 
 
 # ------------------------------------------------------------------
-# SIDEBAR: Brand, Glass Theme, iOS Pill Navigation, Data & Model Controls
+# SIDEBAR: Brand, Glass Theme, Distinct-Icon Navigation, Data & Model Controls
 # ------------------------------------------------------------------
 with st.sidebar:
     st.markdown(
         f"""
         <div class="glass-brand">
             <div class="glass-brand-row">
-                <div class="glass-brand-icon">{svg_icon("grain", size=20, stroke_width=1.8)}</div>
+                <div class="glass-brand-icon">{svg_icon("grain", size=19, stroke_width=1.8)}</div>
                 <div>
                     <div class="glass-brand-title">Rice &amp; Beans TSA</div>
-                    <div class="glass-brand-sub">Cambodia Market Price Forecasting</div>
+                    <div class="glass-brand-sub">Cambodia Market Forecasting</div>
                 </div>
             </div>
         </div>
@@ -105,28 +138,23 @@ with st.sidebar:
     st.markdown("<div class='sidebar-section-label'>Appearance</div>", unsafe_allow_html=True)
     theme_mode = st.selectbox(
         "Glass Theme",
-        options=["Light Frosted Glass", "Dark Liquid Glass"],
-        index=0,
+        options=["Light Liquid Glass", "Dark Liquid Glass"],
         label_visibility="collapsed",
         key="theme_mode",
     )
 
     st.markdown("<div class='sidebar-section-label'>Navigation</div>", unsafe_allow_html=True)
-    PAGES = [
-        "Overview & Quality",
-        "Exploratory Analysis",
-        "Diagnostics (ADF / ACF)",
-        "Modeling & Forecast",
-        "Rice vs. Beans Compare",
-        "Summary & Model Guide",
-    ]
-    active_page = st.radio(
-        "Navigate",
-        options=PAGES,
-        index=0,
-        label_visibility="collapsed",
-        key="active_page",
-    )
+    for i, (full_name, _short, ic) in enumerate(NAV_ITEMS):
+        st.button(
+            full_name,
+            icon=ic,
+            key=f"side_nav_{i}",
+            type="primary" if st.session_state["active_page"] == full_name else "secondary",
+            on_click=_set_page,
+            args=(full_name,),
+            width="stretch",
+        )
+    active_page = st.session_state["active_page"]
 
     st.markdown("---")
     st.markdown("<div class='sidebar-section-label'>Data Selection</div>", unsafe_allow_html=True)
@@ -177,11 +205,26 @@ with st.sidebar:
         key="horizon",
     )
 
-    arima_mode = st.radio(
-        "ARIMA Selection Mode",
-        options=["Auto (Best Train AIC)", "Manual (p, d, q)"],
-        index=0,
-        key="arima_mode",
+    st.markdown("<div class='sidebar-section-label'>ARIMA Selection Mode</div>", unsafe_allow_html=True)
+    m1, m2 = st.columns(2)
+    arima_mode = st.session_state["arima_mode"]
+    m1.button(
+        "Auto AIC",
+        icon=":material/auto_awesome:",
+        key="arima_auto_btn",
+        type="primary" if arima_mode == "Auto (Best Train AIC)" else "secondary",
+        on_click=_set_arima_mode,
+        args=("Auto (Best Train AIC)",),
+        width="stretch",
+    )
+    m2.button(
+        "Manual",
+        icon=":material/tune:",
+        key="arima_manual_btn",
+        type="primary" if arima_mode == "Manual (p, d, q)" else "secondary",
+        on_click=_set_arima_mode,
+        args=("Manual (p, d, q)",),
+        width="stretch",
     )
 
     if arima_mode == "Manual (p, d, q)":
@@ -198,8 +241,41 @@ with st.sidebar:
     ma_window = p_ma.selectbox("MA Window", options=[12, 6], index=0, key="ma_window")
     ci_level = ci_pct / 100.0
 
-# Inject active Liquid Glass / Frosted Glass theme
+# Inject calm macOS Liquid Glass theme
 inject_glass_theme(theme_mode)
+
+# ------------------------------------------------------------------
+# FLOATING TOP NAVIGATION BAR (macOS Liquid Glass Capsule)
+# ------------------------------------------------------------------
+with st.container(border=True, key="liquid_topbar"):
+    tb_cols = st.columns([1.45, 0.98, 0.88, 1.12, 0.95, 0.92, 0.82, 0.42])
+    with tb_cols[0]:
+        st.markdown(
+            f"<div class='topbar-brand'>{svg_icon('grain', size=17, stroke_width=1.9)}<span>Rice &amp; Beans TSA</span></div>",
+            unsafe_allow_html=True,
+        )
+    for i, (full_name, short_name, ic) in enumerate(NAV_ITEMS):
+        with tb_cols[i + 1]:
+            st.button(
+                short_name,
+                icon=ic,
+                key=f"top_nav_{i}",
+                type="primary" if active_page == full_name else "secondary",
+                on_click=_set_page,
+                args=(full_name,),
+                width="stretch",
+            )
+    with tb_cols[7]:
+        theme_icon = ":material/dark_mode:" if theme_mode == "Light Liquid Glass" else ":material/light_mode:"
+        st.button(
+            "",
+            icon=theme_icon,
+            key="top_theme_toggle",
+            type="secondary",
+            help="Toggle Light / Dark Liquid Glass",
+            on_click=_toggle_theme,
+            width="stretch",
+        )
 
 # Prepare active selection and NaN-preserving monthly series
 series_label = f"{selected_commodity} · {selected_pricetype} ({selected_market}, {selected_province})"
