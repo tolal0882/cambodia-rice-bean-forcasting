@@ -1,35 +1,19 @@
-# Cambodia Rice & Bean Price Forecasting (Streamlit App)
+# Cambodia Rice & Bean Price Forecasting
 
-A standalone, interactive **iOS Liquid Glass / Frosted Glass** Streamlit dashboard for comparative time series analysis and forecasting of Cambodian rice and bean market prices (`KHR / KG`).
+A standalone, macOS-inspired **Liquid Glass** Streamlit dashboard for comparative time series analysis and forecasting of Cambodian rice and bean market prices (`KHR / KG`).
 
-> **Note:** This app runs **100% independently** from `app.py`, `src/*.py`, and `data/rice_beans_dataset.csv`—it does **not** depend on Jupyter or execute the notebook. The companion notebook (`notebooks/Rice_Bean_Project.ipynb`) is kept untouched for academic reference and model review.
+> **Note:** Runs 100% independently from `app.py`, `src/*.py`, and `data/rice_beans_dataset.csv`. The companion notebook (`notebooks/Rice_Bean_Project.ipynb`) is kept untouched for academic reference.
 
-## Features
-- **iOS Glass Theme Switcher:** Toggle between **Light Frosted Glass** (projector-friendly) and **Dark Liquid Glass**.
-- **6 Interactive Pages:**
-  1. **Overview & Quality** — KPI cards, interactive Cambodia market map, data quality checks, commodity coverage, dataset schema & raw records explorer, and project scope/terms.
-  2. **Exploratory Analysis** — historical price trend with adjustable moving average, yearly trend, calendar-month seasonality, and descriptive statistics.
-  3. **Diagnostics (ADF / ACF)** — Augmented Dickey-Fuller stationarity tests (`d=0`, `d=1`), rolling mean/volatility, and interactive ACF/PACF stem charts.
-  4. **Modeling & Forecast** — chronological Train/Validation/Test split, Naive vs. ARIMA (Auto AIC or Manual `(p, d, q)`), Ljung-Box residual diagnostics, one-time Test evaluation, multi-month forecast with confidence ribbon, and CSV download.
-  5. **Rice vs. Beans Compare** — side-by-side comparison of `Rice (mixed, low quality)`, `Beans (yardlong, green)`, and `Bean (mung, dry)` (with automatic Cambodia-wide median fallback for sparse markets).
-  6. **Summary & Model Guide** — live 8-point executive summary (`.md` download), model/methodology guide, limitations, and farmer decision-support takeaways.
-- **Live Sidebar Parameters:** Province (auto-selects best-covered Market), Market, Commodity, Price Type (`Wholesale` / `Retail`), Forecast Horizon (`1–6` mo), ARIMA Mode (Auto vs. Manual `(p, d, q)`), Confidence Level (`95%` / `90%`), and Moving Average Window (`12` / `6` mo).
+## Views (4 Focused Pages)
+1. **Dashboard** — Latest price, historical mean, volatility (CV%), `h`-month forecast, interactive Cambodia market map, series snapshot, CSV / `.md` exports, and a collapsible drawer for dataset quality, coverage, schema, and raw records.
+2. **Explore & Diagnostics** — Tabbed view for **Trend & Seasonality** (historical + MA, yearly & monthly profiles, descriptive stats), **Stationarity (ADF)** (`d=0`, `d=1`, rolling mean/std), and **ACF & PACF** stem plots.
+3. **Models & Evaluation** — Tabbed view for **Validation & Test** (Naive vs. ARIMA side-by-side + one-time reserved test), **Train / Val / Test Split**, and **ARIMA & Residuals** (AIC ranking + 3-panel Ljung-Box diagnostics).
+4. **Rice vs. Beans** — Side-by-side comparison of `Rice (mixed, low quality)`, `Beans (yardlong, green)`, and `Bean (mung, dry)` across **Prices & Index**, **Seasonality**, and **Forecasts** (with automatic Cambodia-wide median fallback for sparse markets).
 
-## Project Structure
-```text
-├── app.py                          # Standalone Streamlit entry point
-├── src/
-│   ├── styles.py                   # iOS Liquid/Frosted Glass CSS & UI components
-│   ├── data_utils.py               # Cached CSV loading, prep, schema & summary helpers
-│   ├── modeling.py                 # Leak-free ADF, ACF/PACF, Naive vs. ARIMA & comparison
-│   └── charts.py                   # Transparent interactive Plotly visualizations
-├── data/
-│   └── rice_beans_dataset.csv      # Runtime dataset (12,332 rows, 2003–2026)
-├── notebooks/
-│   └── Rice_Bean_Project.ipynb     # Companion academic notebook (kept untouched)
-├── .streamlit/config.toml          # Streamlit UI configuration
-└── requirements.txt                # Python dependencies
-```
+## Sidebar Controls
+- **Market Selection:** Province (auto-picks best-covered Market), Market, Commodity, Price Type (`Wholesale` / `Retail`, kept separate)
+- **Forecast Horizon:** `1–6` months
+- **Advanced Parameters (collapsible):** ARIMA Mode (`Auto AIC` / `Manual (p, d, q)`), Confidence Interval (`95%` / `90%`), Moving Average Window (`12` / `6` mo), and Appearance (`Light Liquid Glass` / `Dark Liquid Glass`)
 
 ## Run Locally
 ```bash

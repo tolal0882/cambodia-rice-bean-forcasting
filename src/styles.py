@@ -1,4 +1,4 @@
-"""macOS-inspired Liquid Glass theme system with subtle botanical green refraction and 3D page transitions."""
+"""Authentic macOS Liquid Glass theme system: calm sage-mist refraction, tinted sidebar, segmented tabs, 3D swap."""
 
 import html
 import streamlit as st
@@ -7,190 +7,156 @@ from src.icons import svg_icon
 
 
 def _theme_tokens(theme_mode: str) -> dict:
-    """Return calm subtle-green studio backdrop, Deep Forest-Slate sidebar, and see-through Liquid Glass tokens."""
+    """Return serene botanical-tinted macOS Liquid Glass tokens."""
     if theme_mode == "Dark Liquid Glass":
         return {
-            # Calm deep pine-obsidian canvas with gentle botanical green light
-            "bg_base": "#08110d",
+            "bg_base": "#09110e",
             "bg_image": (
-                "radial-gradient(ellipse 72% 52% at 18% 12%, rgba(52, 211, 153, 0.14), transparent 68%),"
-                "radial-gradient(ellipse 68% 48% at 86% 86%, rgba(16, 185, 129, 0.12), transparent 70%),"
-                "radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),"
-                "linear-gradient(160deg, #07100c 0%, #0b1712 52%, #08120e 100%)"
+                "radial-gradient(ellipse 75% 58% at 22% 10%, rgba(52, 211, 153, 0.13), transparent 68%),"
+                "radial-gradient(ellipse 65% 50% at 88% 88%, rgba(16, 185, 129, 0.10), transparent 72%),"
+                "linear-gradient(145deg, #08100d 0%, #0e1914 55%, #09120e 100%)"
             ),
-            "bg_size": "100% 100%, 100% 100%, 26px 26px, 100% 100%",
-            # Distinct Deep Charcoal-Pine Liquid Glass Sidebar
-            "sb_bg": (
-                "linear-gradient(165deg, rgba(16, 36, 29, 0.88) 0%, "
-                "rgba(10, 24, 19, 0.86) 55%, rgba(14, 30, 24, 0.88) 100%)"
-            ),
-            "sb_border": "rgba(167, 243, 208, 0.18)",
-            "sb_text": "#f1f9f5",
-            "sb_muted": "#c6dfd2",
-            "sb_subtle": "#8cb19f",
-            "sb_btn_bg": "rgba(255, 255, 255, 0.055)",
-            "sb_btn_hover": "rgba(167, 243, 208, 0.13)",
-            "sb_btn_active_bg": "linear-gradient(135deg, rgba(52, 211, 153, 0.28), rgba(255, 255, 255, 0.12))",
-            "sb_btn_active_border": "rgba(167, 243, 208, 0.45)",
-            "sb_input_bg": "rgba(255, 255, 255, 0.075)",
-            # See-through Liquid Glass cards (absorb the subtle green tint behind them)
+            # macOS dark tinted pine-glass sidebar
+            "sb_bg": "rgba(17, 31, 25, 0.74)",
+            "sb_border": "rgba(255, 255, 255, 0.11)",
+            "sb_text": "#f2faf6",
+            "sb_muted": "#c2d8cd",
+            "sb_subtle": "#8aa397",
+            "sb_btn_bg": "transparent",
+            "sb_btn_hover": "rgba(255, 255, 255, 0.08)",
+            "sb_btn_active_bg": "rgba(255, 255, 255, 0.16)",
+            "sb_btn_active_border": "rgba(255, 255, 255, 0.28)",
+            "sb_btn_active_fg": "#ffffff",
+            "sb_input_bg": "rgba(255, 255, 255, 0.065)",
+            # Clear Liquid Glass cards (absorb the calm green tone behind them)
             "glass_bg": (
-                "linear-gradient(135deg, rgba(255, 255, 255, 0.085) 0%, "
-                "rgba(255, 255, 255, 0.03) 45%, rgba(52, 211, 153, 0.035) 75%, rgba(255, 255, 255, 0.065) 100%)"
+                "linear-gradient(145deg, rgba(255, 255, 255, 0.08) 0%, "
+                "rgba(255, 255, 255, 0.025) 55%, rgba(52, 211, 153, 0.03) 100%)"
             ),
-            "glass_bg_clear": (
-                "linear-gradient(135deg, rgba(255, 255, 255, 0.11) 0%, "
-                "rgba(255, 255, 255, 0.035) 52%, rgba(52, 211, 153, 0.05) 100%)"
-            ),
-            "glass_border": "rgba(255, 255, 255, 0.19)",
-            "glass_border_soft": "rgba(255, 255, 255, 0.12)",
+            "glass_border": "rgba(255, 255, 255, 0.16)",
+            "glass_border_soft": "rgba(255, 255, 255, 0.10)",
             "glass_shadow": (
-                "0 14px 36px rgba(0, 0, 0, 0.36), "
-                "inset 0 1.5px 1px rgba(255, 255, 255, 0.22), "
-                "inset 0 -1px 1px rgba(16, 185, 129, 0.08)"
-            ),
-            "glass_shadow_soft": (
-                "0 8px 22px rgba(0, 0, 0, 0.26), "
+                "0 10px 28px rgba(0, 0, 0, 0.30), "
                 "inset 0 1px 0 rgba(255, 255, 255, 0.18)"
             ),
-            "text": "#f4faf7",
-            "text_muted": "#c9ded4",
-            "text_subtle": "#8ea99d",
-            "btn_bg": "rgba(255, 255, 255, 0.055)",
-            "btn_hover": "rgba(255, 255, 255, 0.12)",
-            "badge_bg": "rgba(255, 255, 255, 0.08)",
-            "badge_border": "rgba(255, 255, 255, 0.20)",
-            "badge_accent_bg": "rgba(52, 211, 153, 0.18)",
-            "badge_accent_border": "rgba(110, 231, 183, 0.38)",
-            "badge_text": "#ecfdf5",
-            "blur": "14px",
-            "sat": "185%",
-            "bright": "1.06",
+            "glass_shadow_soft": (
+                "0 6px 18px rgba(0, 0, 0, 0.22), "
+                "inset 0 1px 0 rgba(255, 255, 255, 0.14)"
+            ),
+            "text": "#f3faf6",
+            "text_muted": "#bed4c9",
+            "text_subtle": "#86a094",
+            "seg_bg": "rgba(255, 255, 255, 0.06)",
+            "seg_active_bg": "rgba(255, 255, 255, 0.18)",
+            "seg_active_fg": "#ffffff",
+            "btn_bg": "rgba(255, 255, 255, 0.07)",
+            "btn_hover": "rgba(255, 255, 255, 0.14)",
+            "table_bg": "rgba(255, 255, 255, 0.025)",
+            "blur": "16px",
+            "sat": "175%",
+            "bright": "1.05",
+            "brand_icon_bg": "rgba(255, 255, 255, 0.14)",
+            "brand_icon_fg": "#d1fae5",
             "tone_info_bg": "rgba(255, 255, 255, 0.05)",
-            "tone_info_border": "rgba(255, 255, 255, 0.18)",
-            "tone_success_bg": "rgba(16, 185, 129, 0.10)",
-            "tone_success_border": "rgba(110, 231, 183, 0.30)",
-            "tone_warn_bg": "rgba(245, 158, 11, 0.10)",
-            "tone_warn_border": "rgba(252, 211, 77, 0.30)",
-            "table_bg": "rgba(255, 255, 255, 0.035)",
+            "tone_info_border": "rgba(255, 255, 255, 0.15)",
+            "tone_success_bg": "rgba(16, 185, 129, 0.09)",
+            "tone_success_border": "rgba(110, 231, 183, 0.26)",
+            "tone_warn_bg": "rgba(245, 158, 11, 0.09)",
+            "tone_warn_border": "rgba(252, 211, 77, 0.26)",
         }
 
-    # Default: Light Liquid Glass — calm sage-mist canvas + Deep Botanical Forest-Slate Sidebar
+    # Default: Light Liquid Glass (authentic macOS Finder/Notes sage-tinted sidebar + serene green-mist glass)
     return {
-        "bg_base": "#e6efe9",
+        "bg_base": "#eaf1ec",
         "bg_image": (
-            "radial-gradient(ellipse 74% 55% at 14% 10%, rgba(134, 239, 172, 0.24), transparent 68%),"
-            "radial-gradient(ellipse 70% 50% at 88% 88%, rgba(110, 231, 183, 0.22), transparent 70%),"
-            "radial-gradient(rgba(15, 41, 31, 0.055) 1px, transparent 1px),"
-            "linear-gradient(160deg, #edf3ef 0%, #e4eee7 52%, #ebf2ed 100%)"
+            "radial-gradient(ellipse 78% 58% at 18% 8%, rgba(134, 239, 172, 0.20), transparent 68%),"
+            "radial-gradient(ellipse 68% 52% at 88% 92%, rgba(167, 243, 208, 0.18), transparent 72%),"
+            "linear-gradient(145deg, #f2f6f3 0%, #e5efe8 50%, #edf4ef 100%)"
         ),
-        "bg_size": "100% 100%, 100% 100%, 24px 24px, 100% 100%",
-        # Distinct Deep Botanical Forest-Slate Liquid Glass Sidebar
-        "sb_bg": (
-            "linear-gradient(165deg, rgba(21, 52, 41, 0.90) 0%, "
-            "rgba(15, 38, 30, 0.88) 55%, rgba(20, 48, 38, 0.90) 100%)"
-        ),
-        "sb_border": "rgba(255, 255, 255, 0.18)",
-        "sb_text": "#f3faf6",
-        "sb_muted": "#d2e6dc",
-        "sb_subtle": "#9abdae",
-        "sb_btn_bg": "rgba(255, 255, 255, 0.065)",
-        "sb_btn_hover": "rgba(255, 255, 255, 0.14)",
-        "sb_btn_active_bg": "linear-gradient(135deg, rgba(255, 255, 255, 0.26), rgba(110, 231, 183, 0.22))",
-        "sb_btn_active_border": "rgba(255, 255, 255, 0.44)",
-        "sb_input_bg": "rgba(255, 255, 255, 0.10)",
-        # Highly translucent see-through Liquid Glass cards that pick up the subtle green canvas behind them
+        # Native macOS translucent sage-glass sidebar (no harsh dark clash)
+        "sb_bg": "rgba(208, 226, 215, 0.56)",
+        "sb_border": "rgba(255, 255, 255, 0.65)",
+        "sb_text": "#132a1f",
+        "sb_muted": "#2d4c3d",
+        "sb_subtle": "#547264",
+        "sb_btn_bg": "transparent",
+        "sb_btn_hover": "rgba(255, 255, 255, 0.42)",
+        "sb_btn_active_bg": "rgba(255, 255, 255, 0.86)",
+        "sb_btn_active_border": "rgba(255, 255, 255, 0.96)",
+        "sb_btn_active_fg": "#0f241a",
+        "sb_input_bg": "rgba(255, 255, 255, 0.56)",
+        # Pure see-through Liquid Glass cards (pick up the soft sage green naturally)
         "glass_bg": (
-            "linear-gradient(135deg, rgba(255, 255, 255, 0.34) 0%, "
-            "rgba(255, 255, 255, 0.12) 45%, rgba(16, 185, 129, 0.04) 75%, rgba(255, 255, 255, 0.22) 100%)"
+            "linear-gradient(145deg, rgba(255, 255, 255, 0.44) 0%, "
+            "rgba(255, 255, 255, 0.18) 55%, rgba(16, 185, 129, 0.03) 100%)"
         ),
-        "glass_bg_clear": (
-            "linear-gradient(135deg, rgba(255, 255, 255, 0.42) 0%, "
-            "rgba(255, 255, 255, 0.16) 52%, rgba(16, 185, 129, 0.05) 100%)"
-        ),
-        "glass_border": "rgba(255, 255, 255, 0.78)",
-        "glass_border_soft": "rgba(15, 41, 31, 0.09)",
+        "glass_border": "rgba(255, 255, 255, 0.82)",
+        "glass_border_soft": "rgba(19, 42, 31, 0.08)",
         "glass_shadow": (
-            "0 12px 30px rgba(15, 41, 31, 0.08), "
-            "inset 0 1.5px 1px rgba(255, 255, 255, 0.88), "
-            "inset 0 -1px 1px rgba(16, 185, 129, 0.07)"
+            "0 8px 24px rgba(19, 42, 31, 0.065), "
+            "inset 0 1px 0 rgba(255, 255, 255, 0.92)"
         ),
         "glass_shadow_soft": (
-            "0 7px 20px rgba(15, 41, 31, 0.06), "
-            "inset 0 1px 0 rgba(255, 255, 255, 0.82)"
+            "0 4px 14px rgba(19, 42, 31, 0.05), "
+            "inset 0 1px 0 rgba(255, 255, 255, 0.88)"
         ),
-        "text": "#0f241c",
-        "text_muted": "#2e4b3f",
-        "text_subtle": "#547266",
-        "btn_bg": "rgba(255, 255, 255, 0.26)",
-        "btn_hover": "rgba(255, 255, 255, 0.50)",
-        "badge_bg": "rgba(255, 255, 255, 0.30)",
-        "badge_border": "rgba(255, 255, 255, 0.72)",
-        "badge_accent_bg": "rgba(16, 185, 129, 0.13)",
-        "badge_accent_border": "rgba(16, 185, 129, 0.32)",
-        "badge_text": "#065f46",
-        "blur": "14px",
-        "sat": "185%",
-        "bright": "1.03",
-        "tone_info_bg": "rgba(255, 255, 255, 0.24)",
-        "tone_info_border": "rgba(255, 255, 255, 0.68)",
-        "tone_success_bg": "rgba(16, 185, 129, 0.08)",
-        "tone_success_border": "rgba(16, 185, 129, 0.26)",
-        "tone_warn_bg": "rgba(245, 158, 11, 0.09)",
-        "tone_warn_border": "rgba(217, 119, 6, 0.26)",
-        "table_bg": "rgba(255, 255, 255, 0.20)",
+        "text": "#132a1f",
+        "text_muted": "#345244",
+        "text_subtle": "#5d786b",
+        "seg_bg": "rgba(19, 42, 31, 0.055)",
+        "seg_active_bg": "rgba(255, 255, 255, 0.88)",
+        "seg_active_fg": "#132a1f",
+        "btn_bg": "rgba(255, 255, 255, 0.50)",
+        "btn_hover": "rgba(255, 255, 255, 0.82)",
+        "table_bg": "rgba(255, 255, 255, 0.24)",
+        "blur": "16px",
+        "sat": "175%",
+        "bright": "1.02",
+        "brand_icon_bg": "rgba(255, 255, 255, 0.78)",
+        "brand_icon_fg": "#0f5132",
+        "tone_info_bg": "rgba(255, 255, 255, 0.28)",
+        "tone_info_border": "rgba(255, 255, 255, 0.72)",
+        "tone_success_bg": "rgba(16, 185, 129, 0.075)",
+        "tone_success_border": "rgba(16, 185, 129, 0.24)",
+        "tone_warn_bg": "rgba(245, 158, 11, 0.08)",
+        "tone_warn_border": "rgba(217, 119, 6, 0.22)",
     }
 
 
 def inject_glass_theme(theme_mode: str = "Light Liquid Glass", anim_tick: int = 0) -> None:
-    """Inject calm subtle-green Liquid Glass CSS, forest-slate sidebar, and alternating 3D swap animations."""
+    """Inject calm macOS Liquid Glass CSS with subtle sage-green refraction and refined 3D swap transitions."""
     t = _theme_tokens(theme_mode)
     st.session_state["_active_theme_mode"] = theme_mode
     anim_name = "liquidSwap3D_A" if anim_tick % 2 == 0 else "liquidSwap3D_B"
 
     css = f"""
     <style>
-        /* Alternating 3D spatial swap keyframes (end at transform:none so Plotly hover stays pixel-accurate) */
+        /* Refined, tactile 3D spatial transition (always settles at transform:none for crisp Plotly hover) */
         @keyframes liquidSwap3D_A {{
             0% {{
                 opacity: 0;
-                transform: perspective(1200px) rotateX(5.5deg) rotateY(-3.2deg) translateY(20px) scale(0.975);
-                filter: blur(4px);
-            }}
-            60% {{
-                opacity: 1;
-                transform: perspective(1200px) rotateX(-0.8deg) rotateY(0.5deg) translateY(-2px) scale(1.003);
-                filter: blur(0px);
+                transform: perspective(1200px) rotateX(2.5deg) translateY(14px) scale(0.988);
             }}
             100% {{
                 opacity: 1;
                 transform: none;
-                filter: none;
             }}
         }}
         @keyframes liquidSwap3D_B {{
             0% {{
                 opacity: 0;
-                transform: perspective(1200px) rotateX(5.5deg) rotateY(-3.2deg) translateY(20px) scale(0.975);
-                filter: blur(4px);
-            }}
-            60% {{
-                opacity: 1;
-                transform: perspective(1200px) rotateX(-0.8deg) rotateY(0.5deg) translateY(-2px) scale(1.003);
-                filter: blur(0px);
+                transform: perspective(1200px) rotateX(2.5deg) translateY(14px) scale(0.988);
             }}
             100% {{
                 opacity: 1;
                 transform: none;
-                filter: none;
             }}
         }}
 
-        /* Calm subtle-green canvas so every Liquid Glass card naturally inherits green refraction */
+        /* Serene sage-mist studio canvas (no dot grid, no loud blobs) */
         .stApp {{
             background-color: {t["bg_base"]};
             background-image: {t["bg_image"]};
-            background-size: {t["bg_size"]};
             background-attachment: fixed;
             color: {t["text"]};
             font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
@@ -201,14 +167,13 @@ def inject_glass_theme(theme_mode: str = "Light Liquid Glass", anim_tick: int = 
         }}
 
         .stApp .block-container {{
-            padding-top: 1.45rem;
-            padding-bottom: 2.5rem;
-            max-width: 1380px;
+            padding-top: 1.4rem;
+            padding-bottom: 2.2rem;
+            max-width: 1320px;
         }}
         .stApp [data-testid="stMainBlockContainer"] h1,
         .stApp [data-testid="stMainBlockContainer"] h2,
         .stApp [data-testid="stMainBlockContainer"] h3,
-        .stApp [data-testid="stMainBlockContainer"] h4,
         .stApp [data-testid="stMainBlockContainer"] p,
         .stApp [data-testid="stMainBlockContainer"] label,
         .stApp [data-testid="stMainBlockContainer"] li {{
@@ -216,21 +181,18 @@ def inject_glass_theme(theme_mode: str = "Light Liquid Glass", anim_tick: int = 
         }}
 
         /* ------------------------------------------------------------------
-           Distinct Deep Botanical Forest-Slate Liquid Glass Sidebar
+           macOS Tinted Sage-Glass Sidebar
            ------------------------------------------------------------------ */
         section[data-testid="stSidebar"] {{
             background: {t["sb_bg"]} !important;
-            backdrop-filter: blur(18px) saturate(165%);
-            -webkit-backdrop-filter: blur(18px) saturate(165%);
+            backdrop-filter: blur(20px) saturate(165%);
+            -webkit-backdrop-filter: blur(20px) saturate(165%);
             border-right: 1px solid {t["sb_border"]};
-            box-shadow: 10px 0 32px rgba(8, 22, 17, 0.16), inset -1px 0 0 rgba(255, 255, 255, 0.08);
+            box-shadow: 4px 0 24px rgba(19, 42, 31, 0.06);
         }}
         section[data-testid="stSidebar"] > div {{
             background: transparent !important;
         }}
-        section[data-testid="stSidebar"] h1,
-        section[data-testid="stSidebar"] h2,
-        section[data-testid="stSidebar"] h3,
         section[data-testid="stSidebar"] p,
         section[data-testid="stSidebar"] label,
         section[data-testid="stSidebar"] span,
@@ -238,75 +200,61 @@ def inject_glass_theme(theme_mode: str = "Light Liquid Glass", anim_tick: int = 
             color: {t["sb_text"]} !important;
         }}
         section[data-testid="stSidebar"] hr {{
-            border-color: {t["sb_border"]} !important;
-            margin: 0.78rem 0;
+            border-color: {t["glass_border_soft"]} !important;
+            margin: 0.72rem 0;
         }}
 
-        /* Sidebar brand tile */
-        .glass-brand {{
-            background: rgba(255, 255, 255, 0.09);
-            border: 1px solid rgba(255, 255, 255, 0.20);
-            border-radius: 18px;
-            padding: 13px 14px;
-            margin-bottom: 12px;
-            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.24);
-            backdrop-filter: blur(12px) saturate(160%);
-            -webkit-backdrop-filter: blur(12px) saturate(160%);
-        }}
-        .glass-brand-row {{
+        /* Minimal brand lockup */
+        .sb-brand {{
             display: flex;
             align-items: center;
             gap: 10px;
+            padding: 4px 2px 12px 2px;
         }}
-        .glass-brand-icon {{
-            width: 36px;
-            height: 36px;
-            border-radius: 11px;
+        .sb-brand-icon {{
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            background: linear-gradient(135deg, rgba(110, 231, 183, 0.36), rgba(255, 255, 255, 0.16));
-            border: 1px solid rgba(255, 255, 255, 0.32);
-            color: #ffffff;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.40);
+            background: {t["brand_icon_bg"]};
+            border: 1px solid {t["sb_border"]};
+            color: {t["brand_icon_fg"]};
+            box-shadow: {t["glass_shadow_soft"]};
         }}
-        .glass-brand-icon svg {{
-            color: #ffffff !important;
-            stroke: #ffffff !important;
-        }}
-        .glass-brand-title {{
-            font-size: 0.99rem;
+        .sb-brand-title {{
+            font-size: 0.98rem;
             font-weight: 700;
             letter-spacing: -0.02em;
             color: {t["sb_text"]} !important;
-            margin: 0;
-            line-height: 1.2;
+            line-height: 1.15;
         }}
-        .glass-brand-sub {{
-            font-size: 0.74rem;
+        .sb-brand-sub {{
+            font-size: 0.73rem;
             color: {t["sb_subtle"]} !important;
-            margin: 2px 0 0 0;
+            margin-top: 1px;
         }}
-        .sidebar-section-label {{
-            font-size: 0.68rem;
-            font-weight: 700;
-            letter-spacing: 0.09em;
+        .sb-label {{
+            font-size: 0.67rem;
+            font-weight: 680;
+            letter-spacing: 0.08em;
             text-transform: uppercase;
             color: {t["sb_subtle"]} !important;
-            margin: 9px 2px 5px 2px;
+            margin: 8px 2px 4px 2px;
         }}
 
-        /* Sidebar Navigation & ARIMA Mode Buttons */
+        /* Native macOS sidebar nav pills */
         section[data-testid="stSidebar"] .stButton > button {{
-            border-radius: 13px !important;
-            padding: 0.44rem 0.72rem !important;
-            min-height: 38px !important;
-            font-size: 0.84rem !important;
-            font-weight: 560 !important;
+            border-radius: 11px !important;
+            padding: 0.42rem 0.68rem !important;
+            min-height: 36px !important;
+            font-size: 0.85rem !important;
+            font-weight: 540 !important;
             justify-content: flex-start !important;
-            margin-bottom: 2px !important;
-            transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1) !important;
+            margin-bottom: 1px !important;
+            transition: background 0.16s ease, box-shadow 0.16s ease !important;
         }}
         section[data-testid="stSidebar"] .stButton > button > div {{
             justify-content: flex-start !important;
@@ -314,9 +262,9 @@ def inject_glass_theme(theme_mode: str = "Light Liquid Glass", anim_tick: int = 
         }}
         section[data-testid="stSidebar"] .stButton > button[kind="secondary"] {{
             background: {t["sb_btn_bg"]} !important;
-            border: 1px solid rgba(255, 255, 255, 0.10) !important;
+            border: 1px solid transparent !important;
             color: {t["sb_muted"]} !important;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+            box-shadow: none !important;
         }}
         section[data-testid="stSidebar"] .stButton > button[kind="secondary"] span,
         section[data-testid="stSidebar"] .stButton > button[kind="secondary"] p,
@@ -326,9 +274,7 @@ def inject_glass_theme(theme_mode: str = "Light Liquid Glass", anim_tick: int = 
         }}
         section[data-testid="stSidebar"] .stButton > button[kind="secondary"]:hover {{
             background: {t["sb_btn_hover"]} !important;
-            border-color: rgba(255, 255, 255, 0.24) !important;
             color: {t["sb_text"]} !important;
-            transform: translateX(3px);
         }}
         section[data-testid="stSidebar"] .stButton > button[kind="secondary"]:hover span,
         section[data-testid="stSidebar"] .stButton > button[kind="secondary"]:hover svg {{
@@ -338,25 +284,23 @@ def inject_glass_theme(theme_mode: str = "Light Liquid Glass", anim_tick: int = 
         section[data-testid="stSidebar"] .stButton > button[kind="primary"] {{
             background: {t["sb_btn_active_bg"]} !important;
             border: 1px solid {t["sb_btn_active_border"]} !important;
-            color: #ffffff !important;
-            font-weight: 660 !important;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.42) !important;
-            backdrop-filter: blur(12px);
+            color: {t["sb_btn_active_fg"]} !important;
+            font-weight: 640 !important;
+            box-shadow: {t["glass_shadow_soft"]} !important;
         }}
         section[data-testid="stSidebar"] .stButton > button[kind="primary"] span,
         section[data-testid="stSidebar"] .stButton > button[kind="primary"] p,
         section[data-testid="stSidebar"] .stButton > button[kind="primary"] svg {{
-            color: #ffffff !important;
-            fill: #ffffff !important;
+            color: {t["sb_btn_active_fg"]} !important;
+            fill: {t["sb_btn_active_fg"]} !important;
         }}
 
-        /* Sidebar selectboxes (frosted dark glass inputs) */
+        /* Sidebar selectboxes & expander */
         section[data-testid="stSidebar"] div[data-baseweb="select"] > div {{
             background: {t["sb_input_bg"]} !important;
-            border: 1px solid rgba(255, 255, 255, 0.20) !important;
-            border-radius: 12px !important;
+            border: 1px solid {t["sb_border"]} !important;
+            border-radius: 10px !important;
             color: {t["sb_text"]} !important;
-            backdrop-filter: blur(10px);
         }}
         section[data-testid="stSidebar"] div[data-baseweb="select"] span,
         section[data-testid="stSidebar"] div[data-baseweb="select"] input,
@@ -364,16 +308,37 @@ def inject_glass_theme(theme_mode: str = "Light Liquid Glass", anim_tick: int = 
             color: {t["sb_text"]} !important;
             fill: {t["sb_text"]} !important;
         }}
+        section[data-testid="stSidebar"] details {{
+            background: rgba(255, 255, 255, 0.10);
+            border: 1px solid {t["sb_border"]};
+            border-radius: 12px;
+            padding: 2px 8px;
+        }}
+        section[data-testid="stSidebar"] details summary {{
+            color: {t["sb_text"]} !important;
+            font-size: 0.83rem !important;
+            font-weight: 600 !important;
+        }}
 
         /* ------------------------------------------------------------------
-           Main Area: See-Through Liquid Glass Cards + 3D Swap Animation
+           Compact Header & Pure Liquid Glass Cards
            ------------------------------------------------------------------ */
-        .glass-icon {{
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-            vertical-align: middle;
+        .page-header {{
+            padding: 2px 2px 14px 2px;
+            animation: {anim_name} 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }}
+        .page-title {{
+            font-size: 1.52rem;
+            font-weight: 720;
+            letter-spacing: -0.025em;
+            color: {t["text"]};
+            margin: 0 0 2px 0;
+            line-height: 1.2;
+        }}
+        .page-subtitle {{
+            font-size: 0.88rem;
+            color: {t["text_subtle"]};
+            margin: 0;
         }}
 
         div[data-testid="stVerticalBlockBorderWrapper"] {{
@@ -381,115 +346,88 @@ def inject_glass_theme(theme_mode: str = "Light Liquid Glass", anim_tick: int = 
             backdrop-filter: blur({t["blur"]}) saturate({t["sat"]}) brightness({t["bright"]});
             -webkit-backdrop-filter: blur({t["blur"]}) saturate({t["sat"]}) brightness({t["bright"]});
             border: 1px solid {t["glass_border"]} !important;
-            border-radius: 22px !important;
+            border-radius: 20px !important;
             box-shadow: {t["glass_shadow"]};
-            padding: 16px 19px !important;
-            animation: {anim_name} 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
-            animation-delay: 0.08s;
-            transform-origin: center top;
-            will-change: transform, opacity;
+            padding: 16px 18px !important;
+            animation: {anim_name} 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation-delay: 0.04s;
         }}
 
-        .glass-hero {{
-            background: {t["glass_bg_clear"]};
-            backdrop-filter: blur({t["blur"]}) saturate({t["sat"]}) brightness({t["bright"]});
-            -webkit-backdrop-filter: blur({t["blur"]}) saturate({t["sat"]}) brightness({t["bright"]});
-            border: 1px solid {t["glass_border"]};
-            border-radius: 24px;
-            padding: 20px 24px;
-            margin-bottom: 16px;
-            box-shadow: {t["glass_shadow"]};
-            animation: {anim_name} 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
-            transform-origin: center top;
-            will-change: transform, opacity;
-        }}
-        .glass-hero-title {{
-            font-size: 1.60rem;
-            font-weight: 740;
-            letter-spacing: -0.025em;
-            line-height: 1.2;
-            color: {t["text"]};
-            margin: 0 0 6px 0;
-        }}
-        .glass-hero-sub {{
-            font-size: 0.92rem;
-            color: {t["text_muted"]};
-            margin: 0 0 12px 0;
-        }}
-        .glass-badge-row {{
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }}
-        .glass-badge {{
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 5px 12px;
-            border-radius: 999px;
-            font-size: 0.78rem;
-            font-weight: 600;
-            background: {t["badge_accent_bg"]};
-            border: 1px solid {t["badge_accent_border"]};
-            color: {t["badge_text"]};
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36);
-            backdrop-filter: blur(8px);
-        }}
-        .glass-badge-neutral {{
-            background: {t["badge_bg"]};
-            border: 1px solid {t["badge_border"]};
-            color: {t["text_muted"]};
-        }}
-
-        /* Pure Liquid Glass KPI cards (no colored top bar) with 3D swap & hover tilt */
+        /* Pure KPI cards (zero colored top line) */
         .glass-kpi {{
             background: {t["glass_bg"]};
             backdrop-filter: blur({t["blur"]}) saturate({t["sat"]}) brightness({t["bright"]});
             -webkit-backdrop-filter: blur({t["blur"]}) saturate({t["sat"]}) brightness({t["bright"]});
             border: 1px solid {t["glass_border"]};
-            border-radius: 20px;
-            padding: 16px 18px;
+            border-radius: 18px;
+            padding: 15px 17px;
             box-shadow: {t["glass_shadow"]};
             height: 100%;
-            animation: {anim_name} 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
-            animation-delay: 0.04s;
-            transform-origin: center top;
-            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+            animation: {anim_name} 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
         }}
         .glass-kpi:hover {{
-            transform: perspective(900px) translateY(-4px) rotateX(2deg) rotateY(-1deg);
-            box-shadow: 0 18px 40px rgba(15, 41, 31, 0.14), inset 0 1.5px 1px rgba(255, 255, 255, 0.92);
+            transform: perspective(900px) translateY(-2px) rotateX(1deg);
+            box-shadow: 0 12px 28px rgba(19, 42, 31, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.94);
         }}
         .glass-kpi-label {{
             font-size: 0.72rem;
-            font-weight: 650;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
+            font-weight: 600;
             color: {t["text_subtle"]};
             margin-bottom: 6px;
+            letter-spacing: 0.02em;
         }}
         .glass-kpi-value {{
-            font-size: 1.44rem;
-            font-weight: 740;
-            letter-spacing: -0.02em;
+            font-size: 1.40rem;
+            font-weight: 720;
+            letter-spacing: -0.025em;
             color: {t["text"]};
             font-variant-numeric: tabular-nums;
             line-height: 1.15;
         }}
         .glass-kpi-sub {{
-            font-size: 0.78rem;
+            font-size: 0.77rem;
             color: {t["text_muted"]};
             margin-top: 5px;
         }}
 
-        /* Liquid Glass callout cards */
+        /* macOS segmented-pill styling for st.tabs */
+        div[data-testid="stTabs"] [data-baseweb="tab-list"] {{
+            background: {t["seg_bg"]};
+            border: 1px solid {t["glass_border_soft"]};
+            border-radius: 13px;
+            padding: 3px;
+            gap: 3px;
+            width: fit-content;
+            margin-bottom: 12px;
+        }}
+        div[data-testid="stTabs"] button[role="tab"] {{
+            border-radius: 10px !important;
+            padding: 6px 14px !important;
+            font-size: 0.83rem !important;
+            font-weight: 560 !important;
+            color: {t["text_muted"]} !important;
+            background: transparent !important;
+            border: none !important;
+        }}
+        div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] {{
+            background: {t["seg_active_bg"]} !important;
+            color: {t["seg_active_fg"]} !important;
+            font-weight: 640 !important;
+            box-shadow: {t["glass_shadow_soft"]} !important;
+        }}
+        div[data-testid="stTabs"] [data-baseweb="tab-highlight"],
+        div[data-testid="stTabs"] [data-baseweb="tab-border"] {{
+            display: none !important;
+        }}
+
+        /* Subtle callouts */
         .glass-callout {{
-            border-radius: 18px;
-            padding: 14px 18px;
-            margin: 10px 0;
-            backdrop-filter: blur({t["blur"]}) saturate({t["sat"]});
-            -webkit-backdrop-filter: blur({t["blur"]}) saturate({t["sat"]});
-            box-shadow: {t["glass_shadow_soft"]};
+            border-radius: 14px;
+            padding: 12px 15px;
+            margin: 8px 0;
+            backdrop-filter: blur(14px) saturate(165%);
+            -webkit-backdrop-filter: blur(14px) saturate(165%);
         }}
         .glass-callout-info {{
             background: {t["tone_info_bg"]};
@@ -504,92 +442,98 @@ def inject_glass_theme(theme_mode: str = "Light Liquid Glass", anim_tick: int = 
             border: 1px solid {t["tone_warn_border"]};
         }}
         .glass-callout-title {{
-            font-size: 0.89rem;
-            font-weight: 700;
+            font-size: 0.85rem;
+            font-weight: 680;
             color: {t["text"]};
-            margin: 0 0 4px 0;
+            margin: 0 0 3px 0;
             display: flex;
             align-items: center;
-            gap: 7px;
+            gap: 6px;
         }}
         .glass-callout-body {{
-            font-size: 0.84rem;
-            line-height: 1.5;
+            font-size: 0.82rem;
+            line-height: 1.48;
             color: {t["text_muted"]};
             margin: 0;
         }}
 
-        /* Main-area download buttons */
+        /* Quiet muted footer caption */
+        .app-footer {{
+            font-size: 0.76rem;
+            color: {t["text_subtle"]};
+            text-align: center;
+            margin-top: 22px;
+            padding-top: 12px;
+            border-top: 1px solid {t["glass_border_soft"]};
+        }}
+
+        /* Main-area buttons, expanders, dataframes */
         .stDownloadButton > button {{
             background: {t["btn_bg"]} !important;
             border: 1px solid {t["glass_border"]} !important;
-            border-radius: 14px !important;
+            border-radius: 11px !important;
             color: {t["text"]} !important;
-            font-weight: 600 !important;
-            backdrop-filter: blur(12px) saturate({t["sat"]});
-            -webkit-backdrop-filter: blur(12px) saturate({t["sat"]});
+            font-weight: 580 !important;
+            font-size: 0.83rem !important;
             box-shadow: {t["glass_shadow_soft"]} !important;
-            transition: transform 0.16s ease, background 0.16s ease !important;
         }}
         .stDownloadButton > button:hover {{
             background: {t["btn_hover"]} !important;
-            transform: translateY(-2px);
         }}
-
+        div[data-testid="stMainBlockContainer"] details {{
+            background: {t["glass_bg"]};
+            backdrop-filter: blur({t["blur"]}) saturate({t["sat"]});
+            -webkit-backdrop-filter: blur({t["blur"]}) saturate({t["sat"]});
+            border: 1px solid {t["glass_border"]};
+            border-radius: 16px;
+            padding: 4px 14px;
+            box-shadow: {t["glass_shadow_soft"]};
+        }}
         div[data-testid="stDataFrame"] {{
-            border-radius: 14px;
+            border-radius: 12px;
             overflow: hidden;
             border: 1px solid {t["glass_border"]};
             background: {t["table_bg"]};
         }}
 
         .card-title {{
-            font-size: 1.00rem;
-            font-weight: 700;
+            font-size: 0.96rem;
+            font-weight: 680;
             letter-spacing: -0.015em;
             color: {t["text"]};
             margin: 0 0 2px 0;
         }}
         .card-sub {{
-            font-size: 0.80rem;
+            font-size: 0.79rem;
             color: {t["text_subtle"]};
             margin: 0 0 10px 0;
+        }}
+        .glass-icon {{
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
         }}
     </style>
     """
     st.markdown(css, unsafe_allow_html=True)
 
 
-def render_hero_header(title: str, subtitle: str, badges: list[tuple] | None = None) -> None:
-    """Render a Liquid Glass hero header with custom SVG pill badges."""
-    badge_html = ""
-    if badges:
-        items = []
-        for badge in badges:
-            if len(badge) == 3:
-                icon_name, label, is_accent = badge
-                icon_markup = svg_icon(icon_name, size=14)
-            else:
-                label, is_accent = badge
-                icon_markup = ""
-            cls = "glass-badge" if is_accent else "glass-badge glass-badge-neutral"
-            items.append(f"<span class='{cls}'>{icon_markup}<span>{html.escape(label)}</span></span>")
-        badge_html = f"<div class='glass-badge-row'>{''.join(items)}</div>"
-
+def render_page_header(title: str, subtitle: str) -> None:
+    """Render a compact, uncluttered macOS-style page header."""
     st.markdown(
         f"""
-        <div class="glass-hero">
-            <div class="glass-hero-title">{html.escape(title)}</div>
-            <div class="glass-hero-sub">{html.escape(subtitle)}</div>
-            {badge_html}
+        <div class="page-header">
+            <div class="page-title">{html.escape(title)}</div>
+            <div class="page-subtitle">{html.escape(subtitle)}</div>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
 
-def render_kpi_card(label: str, value: str, subtext: str = "", accent: str = "") -> None:
-    """Render a pure Liquid Glass KPI metric card with no colored top line."""
+def render_kpi_card(label: str, value: str, subtext: str = "") -> None:
+    """Render a pure Liquid Glass KPI metric tile (no colored top accent bar)."""
     sub_html = f"<div class='glass-kpi-sub'>{html.escape(subtext)}</div>" if subtext else ""
     st.markdown(
         f"""
@@ -604,7 +548,7 @@ def render_kpi_card(label: str, value: str, subtext: str = "", accent: str = "")
 
 
 def render_card_header(title: str, subtitle: str = "") -> None:
-    """Render a clean title + subtle caption inside a Liquid Glass card."""
+    """Render a clean title + optional caption inside a Liquid Glass card."""
     sub_html = f"<div class='card-sub'>{html.escape(subtitle)}</div>" if subtitle else ""
     st.markdown(
         f"<div class='card-title'>{html.escape(title)}</div>{sub_html}",
@@ -613,13 +557,13 @@ def render_card_header(title: str, subtitle: str = "") -> None:
 
 
 def render_callout(title: str, body_html: str, tone: str = "info") -> None:
-    """Render a Liquid Glass callout box with a custom SVG icon (tone: 'info', 'success', or 'warn')."""
+    """Render a subtle Liquid Glass note with a custom SVG icon."""
     cls, icon_name = {
         "info": ("glass-callout glass-callout-info", "info_circle"),
         "success": ("glass-callout glass-callout-success", "check_circle"),
         "warn": ("glass-callout glass-callout-warn", "alert_circle"),
     }.get(tone, ("glass-callout glass-callout-info", "info_circle"))
-    icon_markup = svg_icon(icon_name, size=16)
+    icon_markup = svg_icon(icon_name, size=15)
     st.markdown(
         f"""
         <div class="{cls}">
@@ -627,5 +571,16 @@ def render_callout(title: str, body_html: str, tone: str = "info") -> None:
             <div class="glass-callout-body">{body_html}</div>
         </div>
         """,
+        unsafe_allow_html=True,
+    )
+
+
+def render_footer() -> None:
+    """Render a quiet single-line academic disclaimer footer."""
+    st.markdown(
+        "<div class='app-footer'>"
+        "Estimates reflect historical wholesale/retail market prices (KHR/KG), not guaranteed future or farm-gate prices. "
+        "Missing survey months are preserved as NaN with zero data leakage."
+        "</div>",
         unsafe_allow_html=True,
     )
