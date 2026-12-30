@@ -202,6 +202,7 @@ def inject_glass_theme(theme_mode: str = "Light Frosted Glass") -> None:
         }}
         section[data-testid="stSidebar"] div[role="radiogroup"] label::before {{
             content: "";
+            display: inline-block;
             width: 16px;
             height: 16px;
             flex-shrink: 0;
@@ -214,29 +215,39 @@ def inject_glass_theme(theme_mode: str = "Light Frosted Glass") -> None:
             mask-size: contain;
             transition: background-color 0.2s ease;
         }}
-        section[data-testid="stSidebar"] div[role="radiogroup"] label:nth-of-type(1)::before {{
+        /* Scoped Navigation icons (pages 1–6) */
+        .st-key-active_page div[role="radiogroup"] label:nth-of-type(1)::before {{
             -webkit-mask-image: url("{svg_data_uri('overview')}");
             mask-image: url("{svg_data_uri('overview')}");
         }}
-        section[data-testid="stSidebar"] div[role="radiogroup"] label:nth-of-type(2)::before {{
+        .st-key-active_page div[role="radiogroup"] label:nth-of-type(2)::before {{
             -webkit-mask-image: url("{svg_data_uri('trend')}");
             mask-image: url("{svg_data_uri('trend')}");
         }}
-        section[data-testid="stSidebar"] div[role="radiogroup"] label:nth-of-type(3)::before {{
+        .st-key-active_page div[role="radiogroup"] label:nth-of-type(3)::before {{
             -webkit-mask-image: url("{svg_data_uri('diagnostics')}");
             mask-image: url("{svg_data_uri('diagnostics')}");
         }}
-        section[data-testid="stSidebar"] div[role="radiogroup"] label:nth-of-type(4)::before {{
+        .st-key-active_page div[role="radiogroup"] label:nth-of-type(4)::before {{
             -webkit-mask-image: url("{svg_data_uri('forecast')}");
             mask-image: url("{svg_data_uri('forecast')}");
         }}
-        section[data-testid="stSidebar"] div[role="radiogroup"] label:nth-of-type(5)::before {{
+        .st-key-active_page div[role="radiogroup"] label:nth-of-type(5)::before {{
             -webkit-mask-image: url("{svg_data_uri('compare')}");
             mask-image: url("{svg_data_uri('compare')}");
         }}
-        section[data-testid="stSidebar"] div[role="radiogroup"] label:nth-of-type(6)::before {{
+        .st-key-active_page div[role="radiogroup"] label:nth-of-type(6)::before {{
             -webkit-mask-image: url("{svg_data_uri('guide')}");
             mask-image: url("{svg_data_uri('guide')}");
+        }}
+        /* Scoped ARIMA Mode icons */
+        .st-key-arima_mode div[role="radiogroup"] label:nth-of-type(1)::before {{
+            -webkit-mask-image: url("{svg_data_uri('auto')}");
+            mask-image: url("{svg_data_uri('auto')}");
+        }}
+        .st-key-arima_mode div[role="radiogroup"] label:nth-of-type(2)::before {{
+            -webkit-mask-image: url("{svg_data_uri('sliders')}");
+            mask-image: url("{svg_data_uri('sliders')}");
         }}
         section[data-testid="stSidebar"] div[role="radiogroup"] label:hover {{
             background: {t["pill_hover"]};

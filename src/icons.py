@@ -1,6 +1,6 @@
 """Custom hand-crafted SF-Symbol-inspired SVG vector icons for the Streamlit glass UI."""
 
-from urllib.parse import quote
+import base64
 
 # All icons use a crisp 24x24 viewBox and inherit `currentColor` for seamless Light/Dark adaptation.
 _ICON_PATHS: dict[str, str] = {
@@ -82,6 +82,18 @@ _ICON_PATHS: dict[str, str] = {
         '<path d="M7.5 11l4.5 4.5 4.5-4.5"/>'
         '<path d="M5 19.5h14"/>'
     ),
+    "auto": (
+        '<path d="M12 3.5l1.9 5.2L19 10.6l-5.1 1.9L12 17.7l-1.9-5.2L5 10.6l5.1-1.9L12 3.5Z"/>'
+        '<path d="M18.5 16.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"/>'
+    ),
+    "sliders": (
+        '<path d="M4 7h10M18 7h2"/>'
+        '<circle cx="16" cy="7" r="2"/>'
+        '<path d="M4 12h4M12 12h8"/>'
+        '<circle cx="10" cy="12" r="2"/>'
+        '<path d="M4 17h12M20 17h0"/>'
+        '<circle cx="18" cy="17" r="2"/>'
+    ),
 }
 
 
@@ -97,11 +109,12 @@ def svg_icon(name: str, size: int = 16, stroke_width: float = 1.9, extra_class: 
 
 
 def svg_data_uri(name: str, stroke_width: float = 1.9) -> str:
-    """Return a URL-encoded SVG data URI suitable for CSS mask-image icons."""
+    """Return a base64-encoded SVG data URI suitable for cross-browser CSS mask-image icons."""
     inner = _ICON_PATHS.get(name, _ICON_PATHS["info_circle"])
     raw = (
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" '
         f'stroke="#000" stroke-width="{stroke_width}" stroke-linecap="round" '
         f'stroke-linejoin="round">{inner}</svg>'
     )
-    return f"data:image/svg+xml,{quote(raw)}"
+    encoded = base64.b64encode(raw.encode("utf-8")).decode("ascii")
+    return f"data:image/svg+xml;base64,{encoded}"
