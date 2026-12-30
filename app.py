@@ -23,9 +23,11 @@ from src.data_utils import (
     TARGET_COMMODITIES,
     build_monthly_series,
     compute_descriptive_stats,
+    format_executive_summary_markdown,
     get_best_default_market,
     get_commodity_coverage,
     get_data_quality_summary,
+    get_dataset_schema,
     get_market_availability_table,
     load_dataset,
     pick_best_market_for_province,
@@ -110,6 +112,7 @@ with st.sidebar:
         "🧪  Diagnostics (ADF / ACF)",
         "🤖  Modeling & Forecast",
         "⚖️  Rice vs. Beans Compare",
+        "📋  Summary & Model Guide",
     ]
     active_page = st.radio(
         "Navigate",
@@ -287,6 +290,48 @@ if active_page == PAGES[0]:
                 )
             else:
                 render_callout("Complete Monthly Calendar", "No missing months exist in the selected series span.", tone="success")
+
+    with st.container(border=True):
+        render_card_header(
+            "Dataset Schema & Raw Records Explorer",
+            "Inspect column types and raw CSV rows directly inside the app (no notebook required).",
+        )
+        tab_schema, tab_raw = st.tabs(["Column Schema", "Raw Records Preview (Selected Series)"])
+        with tab_schema:
+            st.dataframe(get_dataset_schema(df), width="stretch", hide_index=True)
+        with tab_raw:
+            if sub_df.empty:
+                st.info("No raw records match the active selection. Pick another Market, Commodity, or Price Type.")
+            else:
+                preview_cols = ["date", "admin1", "market", "commodity", "pricetype", "unit", "currency", "price", "usdprice", "priceflag"]
+                preview_df = sub_df[preview_cols].sort_values("date", ascending=False).copy()
+                preview_df["date"] = preview_df["date"].dt.strftime("%Y-%m-%d")
+                st.dataframe(preview_df, width="stretch", hide_index=True, height=280)
+
+    with st.container(border=True):
+        render_card_header(
+            "Project Scope & Key Terms",
+            "Plain-language guide to the Cambodian rice and bean forecasting study.",
+        )
+        sc1, sc2 = st.columns(2)
+        with sc1:
+            render_callout(
+                "Research Purpose & Scope",
+                "• <b>Target Commodities:</b> Storable staples (<code>Rice (mixed, low quality)</code>, <code>Bean (mung, dry)</code>) and fresh produce (<code>Beans (yardlong, green)</code>).<br>"
+                "• <b>Unit &amp; Currency:</b> Cambodian Riel (<code>KHR</code>) per kilogram (<code>KG</code>), recorded monthly.<br>"
+                "• <b>Strict Separation:</b> <code>Wholesale</code> and <code>Retail</code> prices are always analyzed separately.<br>"
+                "• <b>Standalone App:</b> Runs directly on <code>data/rice_beans_dataset.csv</code> via Python modules in <code>src/</code> (the companion notebook is kept untouched for academic reference).",
+                tone="info",
+            )
+        with sc2:
+            render_callout(
+                "Key Time Series Terms",
+                "• <b>Time Series:</b> Sequential monthly market prices observed over time.<br>"
+                "• <b>Wholesale vs. Retail:</b> Wholesale reflects bulk trading; retail reflects everyday consumer prices.<br>"
+                "• <b>Forecast Horizon (h):</b> How many months ahead we predict (default <code>h = 3</code>, adjustable <code>1–6</code> in the sidebar).<br>"
+                "• <b>NaN-Preserving Timeline:</b> Missing survey months stay blank as <code>NaN</code> rather than inventing fake prices.",
+                tone="success",
+            )
 
 # ------------------------------------------------------------------
 # PAGE 2: Exploratory Analysis
@@ -647,3 +692,120 @@ elif active_page == PAGES[4]:
                     mime="text/csv",
                     width="stretch",
                 )
+
+# ------------------------------------------------------------------
+# PAGE 6: Executive Summary & Model Guide (Teacher Q&A Ready)
+# ------------------------------------------------------------------
+elif active_page == PAGES[5]:
+    with st.container(border=True):
+        render_card_header(
+            "Live 8-Point Executive Summary",
+            f"Presentation-ready summary for {series_label}",
+        )
+        if not prep["ready"]:
+            render_callout(
+                "Executive Summary Unavailable",
+                "Please select a Market, Commodity, and Price Type with historical records in the sidebar.",
+                tone="warn",
+            )
+        else:
+            stats = compute_descriptive_stats(prep["ts_observed"])
+            with st.spinner("Generating live executive summary..."):
+                model_res = run_full_modeling(
+                    prep["ts_monthly"],
+                    horizon=horizon,
+                    arima_mode=arima_mode,
+                    manual_order=manual_order,
+                    ci_level=ci_level,
+                )
+
+            if not model_res["ready"]:
+                render_callout("Modeling skipped safely", model_res["reason"], tone="warn")
+            else:
+                summary_md = format_executive_summary_markdown(series_label, prep, stats, model_res, horizon)
+                st.markdown(summary_md)
+                safe_md_name = (
+                    f"executive_summary_{selected_market}_{selected_commodity}_{selected_pricetype}.md"
+                    .replace(" ", "_").replace(",", "").replace("(", "").replace(")", "")
+                )
+                st.download_button(
+                    label="⬇️  Download Executive Summary (.md)",
+                    data=summary_md.encode("utf-8"),
+                    file_name=safe_md_name,
+                    mime="text/markdown",
+                    width="stretch",
+                )
+
+    st.write("")
+    g1, g2 = st.columns(2)
+    with g1:
+        with st.container(border=True):
+            render_card_header(
+                "Model Guide: Naive Baseline vs. ARIMA(p, d, q)",
+                "Quick reference for explaining the models during your presentation.",
+            )
+            render_callout(
+                "Model 1 — Naive Baseline",
+                "Forecasts that future monthly prices equal the <b>most recent observed price</b>. "
+                "It provides an honest benchmark: any statistical model should beat (or be compared fairly against) it.",
+                tone="info",
+            )
+            render_callout(
+                "Model 2 — ARIMA(p, d, q)",
+                "• <b>p (AR — AutoRegressive):</b> Number of past monthly price lags used to predict today's price.<br>"
+                "• <b>d (I — Integrated / Differencing):</b> Number of differences applied to achieve stationarity (guided by the Training ADF test).<br>"
+                "• <b>q (MA — Moving Average):</b> Number of past forecast errors included.<br>"
+                "• <b>AIC Selection:</b> In <i>Auto</i> mode, candidates across <code>p ∈ {0,1,2}</code>, <code>q ∈ {0,1,2}</code> are ranked by <b>Training AIC</b> (lower = better fit vs. simplicity).<br>"
+                "• <b>Missing Months:</b> <code>statsmodels</code> fits ARIMA with a <b>state-space Kalman filter</b>, handling <code>NaN</code> months natively.",
+                tone="success",
+            )
+    with g2:
+        with st.container(border=True):
+            render_card_header(
+                "Zero-Leakage Evaluation Protocol",
+                "Why our validation and test accuracy numbers are trustworthy.",
+            )
+            render_callout(
+                "Chronological Split & Blockwise Forecasting",
+                "• <b>Never Shuffled:</b> Data stays strictly in calendar order: <b>Training → Validation → Reserved Test</b>.<br>"
+                "• <b>Strict Horizon Blocks:</b> Both Validation and Test evaluate true <code>h</code>-month-ahead predictions using only past history available before each block.<br>"
+                "• <b>One-Time Test Check:</b> Model parameters and winner selection (RMSE primary, MAE tie-breaker) happen strictly before touching the reserved Test set.<br>"
+                "• <b>Residual Diagnostics:</b> The <b>Ljung-Box test</b> checks whether residuals resemble white noise (<code>p &gt; 0.05</code> suggests adequate fit).",
+                tone="info",
+            )
+            render_callout(
+                "Accuracy Metrics (KHR / KG)",
+                "• <b>MAE (Mean Absolute Error):</b> Average error size directly in Cambodian Riel per kilogram.<br>"
+                "• <b>RMSE (Root Mean Squared Error):</b> Penalizes larger forecast misses more heavily. Computed strictly on real observed months (never <code>NaN</code>).",
+                tone="success",
+            )
+
+    with st.container(border=True):
+        render_card_header(
+            "Academic Interpretation, Limitations & Practical Value for Farmers",
+            "Balanced takeaways reflecting real-world Cambodian agricultural markets.",
+        )
+        i1, i2, i3 = st.columns(3)
+        with i1:
+            render_callout(
+                "1. Key Takeaways",
+                "• <b>Rice vs. Beans Behavior:</b> Storable crops (<code>Rice</code>, <code>Dry Mung Beans</code>) typically show smoother price patterns than fresh, perishable <code>Yardlong Green Beans</code>.<br>"
+                "• <b>Evidence-Based Selection:</b> Comparing ARIMA against Naive on validation data shows honestly whether past lags improve short-term accuracy.",
+                tone="info",
+            )
+        with i2:
+            render_callout(
+                "2. Limitations",
+                "• <b>Missing Survey Months:</b> Gaps reduce consecutive data points available for evaluation.<br>"
+                "• <b>Market vs. Farm-Gate Price:</b> Survey records reflect wholesale/retail market prices, not exact village farm-gate prices.<br>"
+                "• <b>Univariate Scope:</b> Sudden weather, fuel, fertilizer, or border-trade shocks are outside historical prices alone.",
+                tone="warn",
+            )
+        with i3:
+            render_callout(
+                "3. How It Helps Farmers",
+                "• <b>Price Cycles:</b> Seasonal charts highlight typical harvest-season dips vs. off-season peaks.<br>"
+                "• <b>Storage vs. Planting:</b> Storable rice &amp; dry mung beans inform sell-now vs. hold decisions; fresh beans inform planting schedules.<br>"
+                "• <b>Negotiation Power:</b> Transparent market price references strengthen farmers' awareness when negotiating with buyers.",
+                tone="success",
+            )

@@ -307,3 +307,51 @@ def compute_descriptive_stats(ts_observed: pd.Series) -> dict:
         "cv_pct": cv_pct,
         "stats_df": stats_df,
     }
+
+
+def get_dataset_schema(df: pd.DataFrame) -> pd.DataFrame:
+    """Return a clean schema table summarizing each column's type, sample value, and completeness."""
+    return pd.DataFrame({
+        "Column": df.columns,
+        "Data Type": df.dtypes.astype(str).values,
+        "Sample Value": [
+            df[col].iloc[0].strftime("%Y-%m-%d") if col == "date" and pd.notna(df[col].iloc[0]) else str(df[col].iloc[0])
+            for col in df.columns
+        ],
+        "Non-Null Count": [f"{int(df[col].notna().sum()):,}" for col in df.columns],
+    })
+
+
+def format_executive_summary_markdown(
+    series_label: str,
+    prep: dict,
+    stats: dict,
+    model_res: dict,
+    horizon: int,
+) -> str:
+    """Build a presentation-ready 8-point Markdown executive summary for download and display."""
+    ts_obs = prep["ts_observed"]
+    start_ym = ts_obs.index[0].strftime("%Y-%m")
+    end_ym = ts_obs.index[-1].strftime("%Y-%m")
+    missing_count = len(prep["missing_months"])
+
+    fc_lines = "\n".join(
+        f"  - **{row['Forecast Month']}:** {row['Estimated Price (KHR/KG)']:,.2f} KHR/KG"
+        for _, row in model_res["forecast_df"].iterrows()
+    )
+
+    return f"""# Executive Summary — Cambodia Rice & Bean Price Forecasting
+
+1. **Selected Series:** {series_label}
+2. **Historical Coverage:** {start_ym} to {end_ym} ({len(ts_obs)} observed months; {missing_count} missing months kept as `NaN`)
+3. **Historical Price Summary:** Mean = {stats['mean']:,.2f} KHR/KG | Median = {stats['median']:,.2f} | Min = {stats['min']:,.2f} ({stats['min_date']}) | Max = {stats['max']:,.2f} ({stats['max_date']}) | Std = {stats['std']:,.2f} | CV = {stats['cv_pct']:.1f}%
+4. **Stationarity (Training Set Only):** ADF p-value = {model_res['train_adf_p']:.4f} → differencing order `d = {model_res['d_order']}`
+5. **Validation Comparison ({horizon}-Month Horizon):** Naive Baseline (MAE = {model_res['naive_mae']:,.2f}, RMSE = {model_res['naive_rmse']:,.2f}) vs. ARIMA{model_res['best_order']} (MAE = {model_res['arima_mae']:,.2f}, RMSE = {model_res['arima_rmse']:,.2f})
+6. **Selected Winning Model:** {model_res['selected_model_name']} ({model_res['arima_mode']})
+7. **One-Time Reserved Test Evaluation:** MAE = {model_res['test_mae']:,.2f} KHR/KG | RMSE = {model_res['test_rmse']:,.2f} KHR/KG ({model_res['n_test_obs']} observed test month(s))
+8. **Next {horizon}-Month Estimated Market Price Forecast:**
+{fc_lines}
+
+---
+*Disclaimer: These values are statistical estimates of wholesale/retail market prices derived from historical data—not guaranteed future prices and not direct farm-gate prices.*
+"""
