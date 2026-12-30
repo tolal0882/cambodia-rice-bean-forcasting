@@ -38,6 +38,7 @@ from src.modeling import (
     run_full_modeling,
     run_rice_vs_beans_comparison,
 )
+from src.icons import svg_icon
 from src.styles import (
     inject_glass_theme,
     render_callout,
@@ -49,7 +50,7 @@ from src.styles import (
 # Page configuration (must be the first Streamlit call)
 st.set_page_config(
     page_title="Cambodia Rice & Bean Price Forecasting",
-    page_icon="🌾",
+    page_icon="assets/favicon.svg",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -87,10 +88,15 @@ def _on_province_change() -> None:
 # ------------------------------------------------------------------
 with st.sidebar:
     st.markdown(
-        """
+        f"""
         <div class="glass-brand">
-            <div class="glass-brand-title">🌾 Rice &amp; Beans TSA</div>
-            <div class="glass-brand-sub">Cambodia Market Price Forecasting</div>
+            <div class="glass-brand-row">
+                <div class="glass-brand-icon">{svg_icon("grain", size=20, stroke_width=1.8)}</div>
+                <div>
+                    <div class="glass-brand-title">Rice &amp; Beans TSA</div>
+                    <div class="glass-brand-sub">Cambodia Market Price Forecasting</div>
+                </div>
+            </div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -107,12 +113,12 @@ with st.sidebar:
 
     st.markdown("<div class='sidebar-section-label'>Navigation</div>", unsafe_allow_html=True)
     PAGES = [
-        "🏠  Overview & Quality",
-        "📈  Exploratory Analysis",
-        "🧪  Diagnostics (ADF / ACF)",
-        "🤖  Modeling & Forecast",
-        "⚖️  Rice vs. Beans Compare",
-        "📋  Summary & Model Guide",
+        "Overview & Quality",
+        "Exploratory Analysis",
+        "Diagnostics (ADF / ACF)",
+        "Modeling & Forecast",
+        "Rice vs. Beans Compare",
+        "Summary & Model Guide",
     ]
     active_page = st.radio(
         "Navigate",
@@ -206,20 +212,20 @@ sub_df = df[
 prep = build_monthly_series(sub_df, series_label)
 
 # Shared Hero Glass Header
-status_text = (
-    f"● {len(prep['ts_observed'])} observed mo"
+status_badge = (
+    ("check_circle", f"{len(prep['ts_observed'])} observed mo", True)
     if prep["ready"]
-    else "● No records for this selection"
+    else ("alert_circle", "No records for this selection", False)
 )
 render_hero_header(
     title="Comparative Time Series Analysis of Rice & Bean Prices in Cambodia",
     subtitle="Interactive forecasting dashboard using classical Time Series Analysis (Naive Baseline vs. ARIMA) on real monthly market prices.",
     badges=[
-        (f"📍 {selected_market}, {selected_province}", False),
-        (f"🌱 {selected_commodity}", False),
-        (f"🏷️ {selected_pricetype} · KHR/KG", False),
-        (f"🔮 Horizon: {horizon} mo", True),
-        (status_text, prep["ready"]),
+        ("pin", f"{selected_market}, {selected_province}", False),
+        ("sprout", selected_commodity, False),
+        ("tag", f"{selected_pricetype} · KHR/KG", False),
+        ("calendar", f"Horizon: {horizon} mo", True),
+        status_badge,
     ],
 )
 
@@ -532,7 +538,8 @@ elif active_page == PAGES[3]:
                 csv_bytes = res["forecast_df"].to_csv(index=False).encode("utf-8")
                 safe_name = f"forecast_{selected_market}_{selected_commodity}_{selected_pricetype}.csv".replace(" ", "_").replace(",", "").replace("(", "").replace(")", "")
                 st.download_button(
-                    label="⬇️  Download Forecast Table (CSV)",
+                    label="Download Forecast Table (CSV)",
+                    icon=":material/download:",
                     data=csv_bytes,
                     file_name=safe_name,
                     mime="text/csv",
@@ -686,7 +693,8 @@ elif active_page == PAGES[4]:
                 st.dataframe(comp["combined_fc_df"], width="stretch", hide_index=True)
                 comp_csv = comp["combined_fc_df"].to_csv(index=False).encode("utf-8")
                 st.download_button(
-                    label="⬇️  Download Rice vs. Beans Forecast Comparison (CSV)",
+                    label="Download Rice vs. Beans Forecast Comparison (CSV)",
+                    icon=":material/download:",
                     data=comp_csv,
                     file_name=f"rice_vs_beans_forecast_{selected_pricetype.lower()}.csv",
                     mime="text/csv",
@@ -729,7 +737,8 @@ elif active_page == PAGES[5]:
                     .replace(" ", "_").replace(",", "").replace("(", "").replace(")", "")
                 )
                 st.download_button(
-                    label="⬇️  Download Executive Summary (.md)",
+                    label="Download Executive Summary (.md)",
+                    icon=":material/download:",
                     data=summary_md.encode("utf-8"),
                     file_name=safe_md_name,
                     mime="text/markdown",

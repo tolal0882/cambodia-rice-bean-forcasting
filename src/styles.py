@@ -3,6 +3,8 @@
 import html
 import streamlit as st
 
+from src.icons import svg_data_uri, svg_icon
+
 
 def _theme_tokens(theme_mode: str) -> dict:
     """Return color, surface, border, and shadow tokens for the active glass theme."""
@@ -132,23 +134,52 @@ def inject_glass_theme(theme_mode: str = "Light Frosted Glass") -> None:
             background: {t["card_bg_strong"]};
             border: 1px solid {t["card_border"]};
             border-radius: 18px;
-            padding: 14px 16px;
+            padding: 13px 14px;
             margin-bottom: 12px;
             box-shadow: {t["shadow_soft"]};
             backdrop-filter: blur({t["blur"]}) saturate({t["sat"]});
             -webkit-backdrop-filter: blur({t["blur"]}) saturate({t["sat"]});
         }}
+        .glass-brand-row {{
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }}
+        .glass-brand-icon {{
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            background: linear-gradient(135deg, #10b981, #0ea5e9);
+            color: #ffffff;
+            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+        }}
+        .glass-brand-icon svg {{
+            color: #ffffff !important;
+            stroke: #ffffff !important;
+        }}
         .glass-brand-title {{
-            font-size: 1.05rem;
+            font-size: 1.02rem;
             font-weight: 700;
             letter-spacing: -0.02em;
             color: {t["text"]};
             margin: 0;
+            line-height: 1.2;
         }}
         .glass-brand-sub {{
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             color: {t["text_subtle"]};
             margin: 2px 0 0 0;
+        }}
+        .glass-icon {{
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            vertical-align: middle;
         }}
 
         /* iOS pill navigation styling for sidebar radio group */
@@ -161,10 +192,51 @@ def inject_glass_theme(theme_mode: str = "Light Frosted Glass") -> None:
             border-radius: 14px !important;
             padding: 9px 12px !important;
             margin: 0 !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 9px !important;
             transition: all 0.2s ease;
             box-shadow: inset 0 1px 0 {t["card_highlight"]};
             width: 100%;
             cursor: pointer;
+        }}
+        section[data-testid="stSidebar"] div[role="radiogroup"] label::before {{
+            content: "";
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+            background-color: {t["text_muted"]};
+            -webkit-mask-repeat: no-repeat;
+            mask-repeat: no-repeat;
+            -webkit-mask-position: center;
+            mask-position: center;
+            -webkit-mask-size: contain;
+            mask-size: contain;
+            transition: background-color 0.2s ease;
+        }}
+        section[data-testid="stSidebar"] div[role="radiogroup"] label:nth-of-type(1)::before {{
+            -webkit-mask-image: url("{svg_data_uri('overview')}");
+            mask-image: url("{svg_data_uri('overview')}");
+        }}
+        section[data-testid="stSidebar"] div[role="radiogroup"] label:nth-of-type(2)::before {{
+            -webkit-mask-image: url("{svg_data_uri('trend')}");
+            mask-image: url("{svg_data_uri('trend')}");
+        }}
+        section[data-testid="stSidebar"] div[role="radiogroup"] label:nth-of-type(3)::before {{
+            -webkit-mask-image: url("{svg_data_uri('diagnostics')}");
+            mask-image: url("{svg_data_uri('diagnostics')}");
+        }}
+        section[data-testid="stSidebar"] div[role="radiogroup"] label:nth-of-type(4)::before {{
+            -webkit-mask-image: url("{svg_data_uri('forecast')}");
+            mask-image: url("{svg_data_uri('forecast')}");
+        }}
+        section[data-testid="stSidebar"] div[role="radiogroup"] label:nth-of-type(5)::before {{
+            -webkit-mask-image: url("{svg_data_uri('compare')}");
+            mask-image: url("{svg_data_uri('compare')}");
+        }}
+        section[data-testid="stSidebar"] div[role="radiogroup"] label:nth-of-type(6)::before {{
+            -webkit-mask-image: url("{svg_data_uri('guide')}");
+            mask-image: url("{svg_data_uri('guide')}");
         }}
         section[data-testid="stSidebar"] div[role="radiogroup"] label:hover {{
             background: {t["pill_hover"]};
@@ -175,6 +247,9 @@ def inject_glass_theme(theme_mode: str = "Light Frosted Glass") -> None:
             border-color: {t["pill_active_border"]};
             box-shadow: 0 6px 18px rgba(16, 185, 129, 0.16), inset 0 1px 0 {t["card_highlight"]};
             font-weight: 600;
+        }}
+        section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked)::before {{
+            background-color: {t["text"]};
         }}
         /* Hide default circular radio dots for clean iOS tab look */
         section[data-testid="stSidebar"] div[role="radiogroup"] label > div:first-child {{
@@ -380,14 +455,20 @@ def inject_glass_theme(theme_mode: str = "Light Frosted Glass") -> None:
     st.markdown(css, unsafe_allow_html=True)
 
 
-def render_hero_header(title: str, subtitle: str, badges: list[tuple[str, bool]] | None = None) -> None:
-    """Render an iOS Liquid Glass hero header with optional pill badges (label, accent_bool)."""
+def render_hero_header(title: str, subtitle: str, badges: list[tuple] | None = None) -> None:
+    """Render an iOS Liquid Glass hero header with optional custom-SVG pill badges."""
     badge_html = ""
     if badges:
         items = []
-        for label, is_accent in badges:
+        for badge in badges:
+            if len(badge) == 3:
+                icon_name, label, is_accent = badge
+                icon_markup = svg_icon(icon_name, size=14)
+            else:
+                label, is_accent = badge
+                icon_markup = ""
             cls = "glass-badge" if is_accent else "glass-badge glass-badge-neutral"
-            items.append(f"<span class='{cls}'>{html.escape(label)}</span>")
+            items.append(f"<span class='{cls}'>{icon_markup}<span>{html.escape(label)}</span></span>")
         badge_html = f"<div class='glass-badge-row'>{''.join(items)}</div>"
 
     st.markdown(
@@ -428,16 +509,17 @@ def render_card_header(title: str, subtitle: str = "") -> None:
 
 
 def render_callout(title: str, body_html: str, tone: str = "info") -> None:
-    """Render a frosted glass callout box (tone: 'info', 'success', or 'warn')."""
-    cls = {
-        "info": "glass-callout glass-callout-info",
-        "success": "glass-callout glass-callout-success",
-        "warn": "glass-callout glass-callout-warn",
-    }.get(tone, "glass-callout glass-callout-info")
+    """Render a frosted glass callout box with a custom SVG icon (tone: 'info', 'success', or 'warn')."""
+    cls, icon_name = {
+        "info": ("glass-callout glass-callout-info", "info_circle"),
+        "success": ("glass-callout glass-callout-success", "check_circle"),
+        "warn": ("glass-callout glass-callout-warn", "alert_circle"),
+    }.get(tone, ("glass-callout glass-callout-info", "info_circle"))
+    icon_markup = svg_icon(icon_name, size=16)
     st.markdown(
         f"""
         <div class="{cls}">
-            <div class="glass-callout-title">{html.escape(title)}</div>
+            <div class="glass-callout-title" style="display:flex; align-items:center; gap:7px;">{icon_markup}<span>{html.escape(title)}</span></div>
             <div class="glass-callout-body">{body_html}</div>
         </div>
         """,

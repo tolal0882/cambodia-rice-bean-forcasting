@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#0ea5e9"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="32" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#bg)"/>
+  <rect x="2" y="2" width="60" height="30" rx="16" fill="url(#shine)"/>
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="15.25" stroke="#ffffff" stroke-opacity="0.38" stroke-width="1.5"/>
+  <!-- Minimalist grain stalk -->
+  <path d="M23 48V20" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M23 30C17.5 29.5 14.5 25.5 15 21C19.5 21 22.8 24.5 23 30Z" fill="#ffffff" fill-opacity="0.92"/>
+  <path d="M23 30C28.5 29.5 31.5 25.5 31 21C26.5 21 23.2 24.5 23 30Z" fill="#ffffff" fill-opacity="0.92"/>
+  <path d="M23 40C17.8 39.5 15 35.8 15.5 31.8C19.5 32 22.8 35.2 23 40Z" fill="#ffffff" fill-opacity="0.78"/>
+  <path d="M23 40C28.2 39.5 31 35.8 30.5 31.8C26.5 32 23.2 35.2 23 40Z" fill="#ffffff" fill-opacity="0.78"/>
+  <!-- Rising forecast trend curve -->
+  <path d="M33 43L40 36L45 39L51 26" stroke="#fef08a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="51" cy="26" r="3" fill="#ffffff"/>
+</svg>
